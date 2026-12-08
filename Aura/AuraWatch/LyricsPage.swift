@@ -35,6 +35,9 @@ struct LyricsMode: View {
             withAnimation(.spring(duration: 0.35, bounce: 0.1)) { browsed = line }
         } idle: {
             settle?.cancel()
+            // Words with no times have no line to return to: they stay where they were read
+            // to, and the Crown carries on from there. Only the song's own place calls back.
+            guard isSynced else { return }
             settle = Task {
                 try? await Task.sleep(for: .seconds(2.5))
                 guard !Task.isCancelled else { return }
